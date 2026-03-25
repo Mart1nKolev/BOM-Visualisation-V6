@@ -1490,7 +1490,7 @@
                 <span id="statusText">Проверява...</span>
             </div>
             <!-- Версия на визуализатора за кеш проверка -->
-            <div style="position:absolute; left:20px; top:10px; font-size:12px; font-weight:bold; opacity:0.6;">v2026-01-12</div>
+            <div style="position:absolute; left:20px; top:10px; font-size:12px; font-weight:bold; opacity:0.6;">v2026-03-06</div>
             
             <!-- Бутон за ръчно зареждане на JSON файл -->
             <div style="position:absolute; right:20px; top:80px;">
@@ -1578,7 +1578,33 @@
             </div>
 
             <div id="assemblyClassificationTab" class="tab-content">
-                <h3>🏭 Класификация на сглобяването</h3>
+                <h2 style="font-size:2.3em; font-weight:bold; text-align:center; margin-bottom:0.2em; letter-spacing:0.5px;">Класификация на сглобяването</h2>
+                <!-- Секция 1: Сглобяване в цеха (ОСТАВА САМО ЕДИН КОМПЛЕКТ) -->
+                <div class="classification-section workshop-section" style="margin-bottom: 30px;">
+                    <h4 style="color: #28a745; font-size: 1.5em; text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: bold; margin-bottom: 10px;">
+                        <span style="font-size: 1.2em; vertical-align: middle;">🏭</span> Сглобяване в цеха
+                        <span id="workshopCount" style="background: #28a745; color: white; padding: 3px 14px; border-radius: 12px; font-size: 1em; margin-left: 10px;">0</span>
+                    </h4>
+                    <div class="section-title" style="margin: 12px 0 6px 0; font-size:1.25em; font-weight:500; text-align:left;">
+                        🏗️ Основни възли:
+                    </div>
+                    <div id="workshopContent" class="classification-content">
+                        <!-- Тук ще се генерира съдържанието -->
+                    </div>
+                </div>
+                <!-- Секция 2: Сглобяване на обекта (ОСТАВА САМО ЕДИН КОМПЛЕКТ) -->
+                <div class="classification-section external-section">
+                    <h4 style="color: #dc3545; font-size: 1.5em; text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: bold; margin-bottom: 10px;">
+                        <span style="font-size: 1.2em; vertical-align: middle;">🚚</span> Сглобяване на обекта
+                        <span id="externalCount" style="background: #dc3545; color: white; padding: 3px 14px; border-radius: 12px; font-size: 1em; margin-left: 10px;">0</span>
+                    </h4>
+                    <div class="section-title" style="margin: 12px 0 6px 0; font-size:1.25em; font-weight:500; text-align:left;">
+                        🏗️ Основни възли:
+                    </div>
+                    <div id="externalContent" class="classification-content">
+                        <!-- Тук ще се генерира съдържанието -->
+                    </div>
+                </div>
                 
                 <!-- Бутони за управление (само в режим редактиране) -->
                 <div class="classification-controls admin-only-control" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; display: none;">
@@ -1599,27 +1625,7 @@
                     ℹ️ Класификацията на сборките е достъпна само в режим редактиране
                 </div>
                 
-                <!-- Секция 1: Сглобяване в цеха -->
-                <div class="classification-section workshop-section" style="margin-bottom: 30px;">
-                    <h4 style="color: #28a745; display: flex; align-items: center; gap: 10px;">
-                        🏭 Сглобяване в цеха 
-                        <span id="workshopCount" style="background: #28a745; color: white; padding: 3px 10px; border-radius: 12px; font-size: 14px;">0</span>
-                    </h4>
-                    <div id="workshopContent" class="classification-content">
-                        <!-- Тук ще се генерира съдържанието -->
-                    </div>
-                </div>
-                
-                <!-- Секция 2: Сглобяване на обекта -->
-                <div class="classification-section external-section">
-                    <h4 style="color: #dc3545; display: flex; align-items: center; gap: 10px;">
-                        🏭️ Сглобяване на обекта 
-                        <span id="externalCount" style="background: #dc3545; color: white; padding: 3px 10px; border-radius: 12px; font-size: 14px;">0</span>
-                    </h4>
-                    <div id="externalContent" class="classification-content">
-                        <!-- Тук ще се генерира съдържанието -->
-                    </div>
-                </div>
+                <!-- Премахнати дублиращи се секции -->
             </div>
 
             <div id="ralItemsTab" class="tab-content">
@@ -1631,7 +1637,7 @@
 
     <script>
         // Версия за отстраняване на кеш проблеми
-        console.log('🚀 SCRIPT STARTED - Unified BOM Viewer version: v2026-01-12');
+        console.log('🚀 SCRIPT STARTED - Unified BOM Viewer version: v2026-03-06');
         console.log('🔧 Fixes applied: Network status updates & JSON file loading with await');
         console.log('✅ Fixed: Syntax error with startClassificationWizard function');
         
@@ -1977,10 +1983,27 @@
                         }
                     });
                 }
+                // ДОБАВЕНО: Добавяме и flatBOM paths (за детайли)
+                if (obj.flatBOM) {
+                    obj.flatBOM.forEach(item => {
+                        if (item.path) {
+                            // Добавяме пълния path: rootNode/item.path
+                            validPaths.add(obj.objectName + '/' + item.path);
+                            // Добавяме и пълния path с името на детайла: rootNode/item.path/item.name
+                            if (item.name) {
+                                validPaths.add(obj.objectName + '/' + item.path + '/' + item.name);
+                            }
+                        }
+                    });
+                }
             });
             
             acLog('📋 Валидни пътища в BOM:', validPaths.size);
             acLog('📋 Валидни root nodes:', validRootNodes.size, Array.from(validRootNodes));
+            
+            // DEBUG: Показваме някои примерни validPaths
+            const samplePaths = Array.from(validPaths).slice(0, 10);
+            console.log('🔍 Примерни validPaths:', samplePaths);
             
             // Филтрираме класификацията - премахваме невалидни записи
             const cleanedWorkshop = assemblyClassification.workshop.filter(item => {
@@ -1989,7 +2012,18 @@
                 
                 // Проверяваме дали е root node (няма "/") или path
                 const isRootNode = !item.includes('/');
-                const isValid = isRootNode ? validRootNodes.has(item) : validPaths.has(item);
+                let isValid = isRootNode ? validRootNodes.has(item) : validPaths.has(item);
+                
+                // ДОПЪЛНИТЕЛНА ПРОВЕРКА: Ако не е валиден и съдържа "/", проверяваме дали root node-а е валиден
+                // Това позволява детайли с валиден root node да останат
+                if (!isValid && !isRootNode) {
+                    const rootName = item.split('/')[0];
+                    if (validRootNodes.has(rootName)) {
+                        console.log(`✅ Запазвам запис с валиден root node: "${item}"`);
+                        isValid = true;
+                    }
+                }
+                
                 if (!isValid) {
                     acLog(`🗑️ Премахвам невалиден workshop запис: ${item}`);
                 }
@@ -2002,7 +2036,17 @@
                 
                 // Проверяваме дали е root node (няма "/") или path
                 const isRootNode = !item.includes('/');
-                const isValid = isRootNode ? validRootNodes.has(item) : validPaths.has(item);
+                let isValid = isRootNode ? validRootNodes.has(item) : validPaths.has(item);
+                
+                // ДОПЪЛНИТЕЛНА ПРОВЕРКА: Ако не е валиден и съдържа "/", проверяваме дали root node-а е валиден
+                if (!isValid && !isRootNode) {
+                    const rootName = item.split('/')[0];
+                    if (validRootNodes.has(rootName)) {
+                        console.log(`✅ Запазвам запис с валиден root node: "${item}"`);
+                        isValid = true;
+                    }
+                }
+                
                 if (!isValid) {
                     acLog(`🗑️ Премахвам невалиден external запис: ${item}`);
                 }
@@ -2260,9 +2304,7 @@
             
             if (workshopRootNodes.length > 0) {
                 workshopHTML += `
-                    <div class="section-title" style="margin: 12px 0 6px 0;">
-                        🏗️ Основни категории:
-                    </div>
+                    <!-- Премахнато: Основни възли центрирано -->
                 `;
                 
                 workshopRootNodes.forEach(rootNode => {
@@ -2276,30 +2318,70 @@
                 const idx = subPath.lastIndexOf('/');
                 const parentPath = idx > 0 ? subPath.substring(0, idx) : subPath;
                 const parentCategory = resolveCategory(parentPath);
-                console.log('[orphan-filter workshop] subPath=', subPath, 'parentPath=', parentPath, 'parentCategory=', parentCategory);
-                // Показваме ако родителят е в другата категория или не е класифициран (fallback)
                 return parentCategory === 'external' || parentCategory === null;
             });
-            console.log('📊 orphanWorkshopSubassemblies:', orphanWorkshopSubassemblies);
-
-            if (orphanWorkshopSubassemblies.length > 0) {
+            // Разделяме на детайли и подсборки
+            const orphanWorkshopDetails = [];
+            const orphanWorkshopAssemblies = [];
+            orphanWorkshopSubassemblies.forEach(subPath => {
+                const lastSlash = subPath.lastIndexOf('/');
+                const namePart = subPath.substring(lastSlash + 1);
+                let flatEntry = null;
+                if (bomData && bomData.objects) {
+                    for (let obj of bomData.objects) {
+                        if (obj.flatBOM) {
+                            for (let item of obj.flatBOM) {
+                                if (item.path === subPath && item.name === namePart) {
+                                    flatEntry = item;
+                                    break;
+                                }
+                            }
+                        }
+                        if (flatEntry) break;
+                    }
+                }
+                let isDetail = false;
+                if (flatEntry && flatEntry.isAssembly === false) {
+                    isDetail = true;
+                } else if (!flatEntry) {
+                    const children = getAssemblyChildren(subPath);
+                    const hasChildren = (children.details && children.details.length > 0) || (children.subassemblies && children.subassemblies.length > 0);
+                    isDetail = !hasChildren;
+                }
+                if (isDetail) {
+                    orphanWorkshopDetails.push(subPath);
+                } else {
+                    orphanWorkshopAssemblies.push({subPath, flatEntry, namePart});
+                }
+            });
+            if (orphanWorkshopDetails.length > 0) {
+                workshopHTML += `
+                    <div class="section-title" style="margin: 24px 0 6px 0; border-top: 2px solid #dee2e6; padding-top: 12px;">
+                        🧷 Индивидуално преместени детайли:
+                    </div>
+                `;
+                orphanWorkshopDetails.forEach(subPath => {
+                    workshopHTML += `<div style="background-color: #fff3cd; padding: 2px 0 2px 0;">`;
+                    workshopHTML += renderIndividualItem(subPath, 'workshop');
+                    workshopHTML += `</div>`;
+                });
+            }
+            if (orphanWorkshopAssemblies.length > 0) {
                 workshopHTML += `
                     <div class="section-title" style="margin: 24px 0 6px 0; border-top: 2px solid #dee2e6; padding-top: 12px;">
                         📌 Индивидуално преместени подсборки:
                     </div>
                 `;
-                orphanWorkshopSubassemblies.forEach(subPath => {
-                    const lastSlash = subPath.lastIndexOf('/');
-                    const namePart = subPath.substring(lastSlash + 1);
-                    const assemblyForRender = {
+                orphanWorkshopAssemblies.forEach(({subPath, flatEntry, namePart}) => {
+                    workshopHTML += `<div style="background-color: #fff3cd; padding: 2px 0 2px 0;">`;
+                    const assemblyForRender = flatEntry || {
                         name: namePart,
                         path: subPath,
                         quantity: 1,
                         level: 2,
                         isSubassembly: true
                     };
-                    workshopHTML += `<div style="background-color: #fff3cd; padding: 2px 0 2px 0;">`;
-                    workshopHTML += renderAssemblyTreeItem(assemblyForRender, subPath, 'workshop', new Set());
+                    workshopHTML += renderAssemblyTreeItem(assemblyForRender, subPath, 'workshop', new Set(), true);
                     workshopHTML += `</div>`;
                 });
             }
@@ -2328,9 +2410,7 @@
             
             if (externalRootNodes.length > 0) {
                 externalHTML += `
-                    <div class="section-title" style="margin: 12px 0 6px 0;">
-                        🏗️ Основни категории:
-                    </div>
+                    <!-- Премахнато: Основни възли центрирано -->
                 `;
                 
                 externalRootNodes.forEach(rootNode => {
@@ -2350,24 +2430,68 @@
             });
             console.log('📊 orphanExternalSubassemblies:', orphanExternalSubassemblies);
 
-            if (orphanExternalSubassemblies.length > 0) {
+            // Разделяме на детайли и подсборки
+            const orphanExternalDetails = [];
+            const orphanExternalAssemblies = [];
+            orphanExternalSubassemblies.forEach(subPath => {
+                const lastSlash = subPath.lastIndexOf('/');
+                const namePart = subPath.substring(lastSlash + 1);
+                let flatEntry = null;
+                if (bomData && bomData.objects) {
+                    for (let obj of bomData.objects) {
+                        if (obj.flatBOM) {
+                            for (let item of obj.flatBOM) {
+                                if (item.path === subPath && item.name === namePart) {
+                                    flatEntry = item;
+                                    break;
+                                }
+                            }
+                        }
+                        if (flatEntry) break;
+                    }
+                }
+                let isDetail = false;
+                if (flatEntry && flatEntry.isAssembly === false) {
+                    isDetail = true;
+                } else if (!flatEntry) {
+                    const children = getAssemblyChildren(subPath);
+                    const hasChildren = (children.details && children.details.length > 0) || (children.subassemblies && children.subassemblies.length > 0);
+                    isDetail = !hasChildren;
+                }
+                if (isDetail) {
+                    orphanExternalDetails.push(subPath);
+                } else {
+                    orphanExternalAssemblies.push({subPath, flatEntry, namePart});
+                }
+            });
+            if (orphanExternalDetails.length > 0) {
+                externalHTML += `
+                    <div class="section-title" style="margin: 24px 0 6px 0; border-top: 2px solid #dee2e6; padding-top: 12px;">
+                        🧷 Индивидуално преместени детайли:
+                    </div>
+                `;
+                orphanExternalDetails.forEach(subPath => {
+                    externalHTML += `<div style="background-color: #d1ecf1; padding: 2px 0 2px 0;">`;
+                    externalHTML += renderIndividualItem(subPath, 'external');
+                    externalHTML += `</div>`;
+                });
+            }
+            if (orphanExternalAssemblies.length > 0) {
                 externalHTML += `
                     <div class="section-title" style="margin: 24px 0 6px 0; border-top: 2px solid #dee2e6; padding-top: 12px;">
                         📌 Индивидуално преместени подсборки:
                     </div>
                 `;
-                orphanExternalSubassemblies.forEach(subPath => {
-                    const lastSlash = subPath.lastIndexOf('/');
-                    const namePart = subPath.substring(lastSlash + 1);
-                    const assemblyForRender = {
+                orphanExternalAssemblies.forEach(({subPath, flatEntry, namePart}) => {
+                    externalHTML += `<div style="background-color: #d1ecf1; padding: 2px 0 2px 0;">`;
+                    const assemblyForRender = flatEntry || {
                         name: namePart,
                         path: subPath,
                         quantity: 1,
                         level: 2,
                         isSubassembly: true
                     };
-                    externalHTML += `<div style="background-color: #d1ecf1; padding: 2px 0 2px 0;">`;
-                    externalHTML += renderAssemblyTreeItem(assemblyForRender, subPath, 'external', new Set());
+                    externalHTML += renderAssemblyTreeItem(assemblyForRender, subPath, 'external', new Set(), true);
                     externalHTML += `</div>`;
                 });
             }
@@ -2551,6 +2675,108 @@
             return foundObjectSource;
         }
         
+        // НОВА ФУНКЦИЯ: Намира root node за детайл по path (търси в flatBOM)
+        function getRootNodeForDetailPath(detailPath) {
+            if (!bomData || !bomData.objects || !detailPath) {
+                return null;
+            }
+            
+            // Търсим в flatBOM на всеки обект
+            for (const obj of bomData.objects) {
+                if (obj.flatBOM) {
+                    for (const item of obj.flatBOM) {
+                        // Проверяваме дали item.path + '/' + item.name съвпада с detailPath
+                        const fullPath = item.path + '/' + item.name;
+                        if (fullPath === detailPath || item.path === detailPath) {
+                            return obj.objectName;
+                        }
+                    }
+                }
+            }
+            
+            // Fallback: проверяваме дали path-а започва с някой root node
+            for (const obj of bomData.objects) {
+                if (detailPath.startsWith(obj.objectName + '/')) {
+                    return obj.objectName;
+                }
+            }
+            
+            return null;
+        }
+        
+        // НОВА ФУНКЦИЯ: Проверява дали елемент е Part (не Assembly) в flatBOM
+        function isPartInFlatBOM(name, parentPath) {
+            if (!bomData || !bomData.objects) return false;
+            
+            for (const obj of bomData.objects) {
+                if (obj.flatBOM) {
+                    for (const item of obj.flatBOM) {
+                        // Търсим елемент със същото име и същия parent path
+                        if (item.name === name) {
+                            // Проверяваме дали path-а съвпада (с или без rootNode)
+                            const matchesPath = item.path === parentPath || 
+                                               (obj.objectName + '/' + item.path) === parentPath ||
+                                               item.path === parentPath.split('/').slice(1).join('/');
+                            if (matchesPath && item.isAssembly === false) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+        
+        // НОВА ФУНКЦИЯ: Проверява дали path е директно класифициран в workshop или external
+        // Проверява и двата формата: с и без rootNode
+        function isPathDirectlyClassified(path, targetCategory = null) {
+            if (!assemblyClassification || !path) return false;
+            
+            // Формираме възможните варианти на path
+            const pathVariants = [path];
+            
+            // Ако path не започва с валиден rootNode, добавяме вариант с rootNode
+            const validRootNodes = bomData?.objects?.map(obj => obj.objectName) || [];
+            const firstPart = path.split('/')[0];
+            
+            if (!validRootNodes.includes(firstPart)) {
+                // Търсим rootNode за този path
+                const rootNode = getRootNodeForDetailPath(path);
+                if (rootNode) {
+                    pathVariants.push(rootNode + '/' + path);
+                }
+            } else {
+                // Path-ът вече има rootNode - добавяме вариант без него
+                const pathWithoutRoot = path.split('/').slice(1).join('/');
+                if (pathWithoutRoot) {
+                    pathVariants.push(pathWithoutRoot);
+                }
+            }
+            
+            // Проверяваме всички варианти
+            for (const variant of pathVariants) {
+                if (targetCategory === 'workshop' || targetCategory === null) {
+                    if (assemblyClassification.workshop.includes(variant)) return true;
+                }
+                if (targetCategory === 'external' || targetCategory === null) {
+                    if (assemblyClassification.external.includes(variant)) return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        // НОВА ФУНКЦИЯ: Проверява дали детайл/подсборка трябва да се скрие от родителя си
+        // Скриваме САМО ако е класифициран в ДРУГАТА категория (не в текущата)
+        function shouldHideFromParent(path, currentCategory) {
+            if (!assemblyClassification || !path || !currentCategory) return false;
+            
+            const otherCategory = currentCategory === 'workshop' ? 'external' : 'workshop';
+            
+            // Проверяваме дали path-а е в ДРУГАТА категория
+            return isPathDirectlyClassified(path, otherCategory);
+        }
+        
         // НОВА ФУНКЦИЯ: Определя категорията на assembly (workshop или external)
         function getAssemblyCategory(path) {
             if (!assemblyClassification) {
@@ -2589,7 +2815,28 @@
             
             console.log(`🔄 ==========================================`);
             console.log(`🔄 ПРЕМЕСТВАНЕ ЗАПОЧВА`);
-            console.log(`  📍 Получен Path: "${path}"`);
+            console.log(`  📍 Получен Path (оригинален): "${path}"`);
+            
+            // ВАЖНО: Проверяваме дали path-а започва с валиден rootNode
+            // Ако не, трябва да намерим правилния rootNode и да го добавим
+            const validRootNodes = bomData.objects.map(obj => obj.objectName);
+            const pathParts = path.split('/');
+            const firstPart = pathParts[0];
+            
+            if (!validRootNodes.includes(firstPart)) {
+                // Path-ът НЕ започва с валиден rootNode - трябва да го намерим
+                console.log(`  ⚠️ Path не започва с валиден rootNode. Търсим в flatBOM...`);
+                const rootNode = getRootNodeForDetailPath(path);
+                if (rootNode) {
+                    const oldPath = path;
+                    path = rootNode + '/' + path;
+                    console.log(`  ✅ Коригиран path: "${oldPath}" -> "${path}"`);
+                } else {
+                    console.warn(`  ❌ Не успяхме да намерим rootNode за path: ${path}`);
+                }
+            }
+            
+            console.log(`  📍 Финален Path: "${path}"`);
             console.log(`  📍 To category: "${toCategory}"`);
             console.log(`  📍 Преди промяна - workshop:`, assemblyClassification.workshop);
             console.log(`  📍 Преди промяна - external:`, assemblyClassification.external);
@@ -3020,7 +3267,15 @@
             _visitedPaths.add(parentPath);
             directChildren.forEach(child => {
                 const isFastener = isFastenerAssemblyName(child.name);
-                // По-гъвкава проверка за деца: сравняваме само последната част от path-а
+                
+                // ПЪРВО: Проверяваме дали елементът е Part (isAssembly: false) в flatBOM
+                // Ако е Part, той е ВИНАГИ детайл, без значение дали има "деца"
+                if (isPartInFlatBOM(child.name, parentPath)) {
+                    children.details.push(child);
+                    return; // Продължаваме към следващия елемент
+                }
+                
+                // Ако не е Part, проверяваме по старата логика за деца
                 const subChildren = getAssemblyChildren(child.path, new Set(_visitedPaths));
                 const hasSubChildren = (subChildren.details && subChildren.details.length > 0) || (subChildren.subassemblies && subChildren.subassemblies.length > 0);
                 let fallbackFound = false;
@@ -3067,21 +3322,8 @@
                 }
             });
             
-            // ВАЖНО: Филтрираме децата - премахваме тези които са индивидуално класифицирани
-            // Ако детайл/подсборка е директно в assemblyClassification, той НЕ трябва да се показва тук
-            children.details = children.details.filter(child => {
-                // Проверяваме дали детайлът е директно класифициран
-                const isDirectlyClassified = assemblyClassification.workshop.includes(child.path) || 
-                                            assemblyClassification.external.includes(child.path);
-                return !isDirectlyClassified; // Показваме САМО ако НЕ е директно класифициран
-            });
-            
-            children.subassemblies = children.subassemblies.filter(child => {
-                // Проверяваме дали подсборката е директно класифицирана
-                const isDirectlyClassified = assemblyClassification.workshop.includes(child.path) || 
-                                            assemblyClassification.external.includes(child.path);
-                return !isDirectlyClassified; // Показваме САМО ако НЕ е директно класифицирана
-            });
+            // ЗАБЕЛЕЖКА: Филтрирането на децата се прави в renderAssemblyTreeItem с правилната категория
+            // Тук НЕ филтрираме, защото не знаем в коя категория ще се показват
             
             // Сортираме детайлите и подсборките (с проверка за валидност)
             if (Array.isArray(children.details) && children.details.length > 0) {
@@ -3099,6 +3341,16 @@
             // Извличаме името от пътя
             const namePart = path.split('/').pop();
             const translatedName = translateNodeTitle(namePart);
+            
+            // Извличаме информация за ROOT NODE-а (първата част - "майката")
+            const pathParts = path.split('/');
+            let parentInfo = '';
+            if (pathParts.length > 1) {
+                // Вземаме първата част - root node-а (основния възел)
+                const rootNodeName = pathParts[0];
+                const translatedRoot = translateNodeTitle(rootNodeName);
+                parentInfo = `<span style="color: #6c757d; font-size: 1.20em; font-style: italic;">(Част от: "${translatedRoot}")</span>`;
+            }
             
             // Намираме информация за количеството от flatBOM
             let quantity = 1;
@@ -3122,9 +3374,10 @@
             
             return `
                 <div class="assembly-tree-item" data-path="${path}" data-node-id="${itemId}" style="margin-left: 0;">
-                    <div class="assembly-header" style="background-color: #f8f9fa; border-left: 3px solid #007bff;">
+                    <div class="assembly-header" style="background-color: #f8f9fa; border-left: 3px solid #007bff; display: flex; align-items: center;">
                         <span class="expand-btn-spacer"></span>
-                        <span class="assembly-name">${createImageTooltip(translatedName, '', false)}</span>
+                        <span class="assembly-name">${createImageTooltip(namePart, '', false)}</span>
+                        <span style="flex-grow: 1; text-align: left; margin-left: 30px;">${parentInfo}</span>
                         <span class="assembly-count">(${quantity} бр)</span>
                         ${moveButton}
                     </div>
@@ -3277,7 +3530,7 @@
                 <div class="assembly-tree-item" data-path="${translatedNodeName}" data-node-id="${itemId}">
                     <div class="assembly-header">
                         <button class="expand-btn" onclick="toggleAssemblyExpand('${itemId}')" id="btn_${itemId}">+</button>
-                        <span class="assembly-name"><strong>${translatedNodeName}</strong></span>
+                        <span class="assembly-name"><strong>${createImageTooltip(nodeName, '', true)}</strong></span>
                         <span class="assembly-count">(${subassemblies.length} подсборки, ${regularDetails.length} детайли)</span>
                         ${moveButton}
                     </div>
@@ -3348,11 +3601,12 @@
             return html;
         }
         
-        function renderAssemblyTreeItem(assembly, path, category, visitedPaths = new Set()) {
+        function renderAssemblyTreeItem(assembly, path, category, visitedPaths = new Set(), showParentInfo = false) {
             // ВАЖНО: Проверяваме дали тази подсборка/детайл е индивидуално класифициран в ДРУГА категория
             // Ако ДА - НЕ го показваме тук (ще се покаже в "Индивидуално преместени")
-            const inWorkshop = assemblyClassification.workshop.includes(path);
-            const inExternal = assemblyClassification.external.includes(path);
+            // Използваме isPathDirectlyClassified за да проверим и двата формата на path (с и без rootNode)
+            const inWorkshop = isPathDirectlyClassified(path, 'workshop');
+            const inExternal = isPathDirectlyClassified(path, 'external');
             
             console.log(`[renderAssemblyTreeItem] "${path}" в category="${category}" -> inW=${inWorkshop}, inE=${inExternal}`);
             
@@ -3387,7 +3641,14 @@
 
             // Показваме името като „линк“ с tooltip+modal за снимка (както в таб „Детайли“)
             const translatedName = translateNodeTitle(assembly.name);
-            const displayName = createImageTooltip(translatedName, '', isAssembly);
+            // ВИНАГИ strip-ваме <N> от името за снимката (ако има)
+            let imageName = assembly.name;
+            const match = imageName.match(/^(.*)<\d+>$/);
+            if (match) {
+                imageName = match[1].trim();
+            }
+            // В класификацията показваме преведеното име като линк с tooltip
+            const displayName = createImageTooltip(imageName, '', isAssembly);
             
             const parentInfo = findParentAssembly(path);
             const orphanChildren = findOrphanAssemblies(path);
@@ -3427,15 +3688,29 @@
                 `;
             }
             
+            // Генерираме информация за родителя (ако е поискана)
+            // Показваме ROOT NODE-а (първата част от path-а) - това е "майката"
+            let parentInfoHtml = '';
+            if (showParentInfo) {
+                const pathParts = path.split('/');
+                if (pathParts.length > 1) {
+                    // Взимаме първата част - root node-а (основния възел)
+                    const rootNodeName = pathParts[0];
+                    const translatedRoot = translateNodeTitle(rootNodeName);
+                    parentInfoHtml = `<span style="color: #6c757d; font-size: 1.20em; font-style: italic;">(Част от: "${translatedRoot}")</span>`;
+                }
+            }
+            
             // Генерираме HTML
             let html = `
                 <div class="assembly-tree-item" data-path="${path}" data-node-id="${itemId}">
-                    <div class="assembly-header">
+                    <div class="assembly-header"${showParentInfo ? ' style="display: flex; align-items: center;"' : ''}>
                         ${showExpandButton ? 
                             `<button class="expand-btn" onclick="toggleAssemblyExpand('${itemId}')" id="btn_${itemId}">+</button>` : 
                             `<span class="expand-btn-spacer"></span>`
                         }
                         <span class="assembly-name">${displayName}</span>
+                        ${showParentInfo ? `<span style="flex-grow: 1; text-align: left; margin-left: 30px;">${parentInfoHtml}</span>` : parentInfoHtml}
                         ${orphanTooltip}
                         ${assembly.quantity ? `<span class="assembly-count">(${assembly.quantity} бр)</span>` : ''}
                         ${moveButton}
@@ -3462,12 +3737,10 @@
                     // Ако родителят е крепеж, не разделяме децата - всички са компоненти на крепежа
                     if (parentIsFastener) {
                         // Детайли (не разделяме на крепежи)
-                        // ФИЛТРИРАНЕ: Премахваме индивидуално класифицирани детайли
+                        // ФИЛТРИРАНЕ: Скриваме само детайли които са в ДРУГАТА категория
                         const filteredDetails = children.details.filter(detail => {
                             const detailPath = path + '/' + detail.name;
-                            const isDirectlyClassified = assemblyClassification.workshop.includes(detailPath) || 
-                                                        assemblyClassification.external.includes(detailPath);
-                            return !isDirectlyClassified;
+                            return !shouldHideFromParent(detailPath, category);
                         });
                         
                         if (filteredDetails.length > 0) {
@@ -3485,7 +3758,7 @@
                                     `<button class="move-button" style="font-size: 0.75em; padding: 2px 6px; margin-left: 8px;" onclick="event.preventDefault(); event.stopPropagation(); moveAssembly('${detailPath.replace(/'/g, "\\'")}', 'workshop')" title="Премести в цеха">→ В цеха</button>`;
                                 html += `
                                         <li class="detail-item">
-                                            <span class="detail-name">${createImageTooltip(translatedDetailName, '', false)}</span>
+                                            <span class="detail-name">${createImageTooltip(detail.name, '', false)}</span>
                                             <span class="detail-quantity">(${detail.quantity} бр)</span>
                                             ${moveBtn}
                                         </li>
@@ -3497,13 +3770,17 @@
                             `;
                         }
                         
-                        // Подсборки (ако има)
-                        if (children.subassemblies.length > 0) {
+                        // Подсборки (ако има) - ФИЛТРИРАНЕ: Скриваме само тези в ДРУГАТА категория
+                        const filteredSubassemblies = children.subassemblies.filter(sub => {
+                            return !shouldHideFromParent(sub.path, category);
+                        });
+                        
+                        if (filteredSubassemblies.length > 0) {
                             html += `
                                 <div class="assembly-subassemblies-section">
-                                    <h4 class="section-title">🏗️ Подсборки (${children.subassemblies.length} ${children.subassemblies.length === 1 ? 'елемент' : 'елемента'}):</h4>
+                                    <h4 class="section-title">🏗️ Подсборки (${filteredSubassemblies.length} ${filteredSubassemblies.length === 1 ? 'елемент' : 'елемента'}):</h4>
                             `;
-                            children.subassemblies.forEach(sub => {
+                            filteredSubassemblies.forEach(sub => {
                                 html += renderAssemblyTreeItem({
                                     name: sub.name,
                                     quantity: sub.quantity,
@@ -3524,22 +3801,18 @@
                             const fastenerDetails = children.details.filter(d => isFastenerAssemblyName(d.name));
                             const normalDetails = children.details.filter(d => !isFastenerAssemblyName(d.name));
                             
-                            // ФИЛТРИРАНЕ на крепежи: Премахваме индивидуално класифицирани
+                            // ФИЛТРИРАНЕ на крепежи: Скриваме само тези в ДРУГАТА категория
                             const filteredFastenerDetails = fastenerDetails.filter(d => {
                                 const detailPath = path + '/' + d.name;
-                                const isDirectlyClassified = assemblyClassification.workshop.includes(detailPath) || 
-                                                            assemblyClassification.external.includes(detailPath);
-                                return !isDirectlyClassified;
+                                return !shouldHideFromParent(detailPath, category);
                             });
                             
                             allFasteners = [...filteredFastenerDetails];
                             
-                            // ФИЛТРИРАНЕ на нормални детайли: Премахваме индивидуално класифицирани
+                            // ФИЛТРИРАНЕ на нормални детайли: Скриваме само тези в ДРУГАТА категория
                             const filteredNormalDetails = normalDetails.filter(d => {
                                 const detailPath = path + '/' + d.name;
-                                const isDirectlyClassified = assemblyClassification.workshop.includes(detailPath) || 
-                                                            assemblyClassification.external.includes(detailPath);
-                                return !isDirectlyClassified;
+                                return !shouldHideFromParent(detailPath, category);
                             });
                             
                             // Обикновени детайли (не крепежи)
@@ -3558,7 +3831,7 @@
                                     `<button class="move-button" style="font-size: 0.75em; padding: 2px 6px; margin-left: 8px;" onclick="event.preventDefault(); event.stopPropagation(); moveAssembly('${detailPath.replace(/'/g, "\\'")}', 'workshop')" title="Премести в цеха">→ В цеха</button>`;
                                 html += `
                                         <li class="detail-item">
-                                            <span class="detail-name">${createImageTooltip(translatedDetailName, '', false)}</span>
+                                            <span class="detail-name">${createImageTooltip(detail.name, '', false)}</span>
                                             <span class="detail-quantity">(${detail.quantity} бр)</span>
                                             ${moveBtn}
                                         </li>
@@ -3576,18 +3849,14 @@
                             const fastenerSubs = children.subassemblies.filter(s => isFastenerAssemblyName(s.name));
                             const otherSubs = children.subassemblies.filter(s => !isFastenerAssemblyName(s.name));
 
-                            // ФИЛТРИРАНЕ на крепежни подсборки: Премахваме индивидуално класифицирани
+                            // ФИЛТРИРАНЕ на крепежни подсборки: Скриваме само тези в ДРУГАТА категория
                             const filteredFastenerSubs = fastenerSubs.filter(s => {
-                                const isDirectlyClassified = assemblyClassification.workshop.includes(s.path) || 
-                                                            assemblyClassification.external.includes(s.path);
-                                return !isDirectlyClassified;
+                                return !shouldHideFromParent(s.path, category);
                             });
                             
-                            // ФИЛТРИРАНЕ на обикновени подсборки: Премахваме индивидуално класифицирани
+                            // ФИЛТРИРАНЕ на обикновени подсборки: Скриваме само тези в ДРУГАТА категория
                             const filteredOtherSubs = otherSubs.filter(s => {
-                                const isDirectlyClassified = assemblyClassification.workshop.includes(s.path) || 
-                                                            assemblyClassification.external.includes(s.path);
-                                return !isDirectlyClassified;
+                                return !shouldHideFromParent(s.path, category);
                             });
 
                             // Добавяме крепежните подсборки към общия списък с крепежи
@@ -4555,18 +4824,25 @@
 
         // Речник за превод на заглавията на възлите
         const nodeTranslations = {
+            'Anker': 'Анкер',
             'Back': 'Заден',
             'Bolt': 'Болт',
+            'Bufer': 'Буфер',
+            'Bufer service': 'Сервизен буфер',
             'Bufer Service Shaft': 'Сервизен буфер',
             'Butalo': 'Бутало',
+            'Butoniera': 'Бутониера',
             'CHASI': 'Шаси',
             'Chassis': 'Шаси',
             'Chassis Lego': 'Шаси-рамка',
             'Cilynder': 'Цилиндър',
             'Cylinder K1 R': 'Цилиндър',
             'Cylinder R': 'Цилиндър',
+            'Diktator': 'Диктатор',
+            'Dryjka': 'Дръжка',
             'Double Shasi': 'Двойно Шаси',
             'Dqsna': 'Дясна',
+            'Dqsno': 'Дясно',
             'Edinichen': 'единичен',
             'FR Vrati': 'Ролетни врати',
             'FR Vrata 06': 'Ролетна врата 06',
@@ -4574,31 +4850,48 @@
             'Fotozavesa': 'Фотозавеса',
             'Front': 'Преден',
             'Frond': 'Преден',
+            'Horizontalna': 'Хоризонтална',
+            'Horizontalna greda - Industrialna - Za Beton': 'Хоризонтална греда - Индустриална - За бетон',
+            'Greda': 'Греда',
             'Grub': 'Гръб',
             'Guide Clip 3': 'Жабка',
             'Guide Clip Nut': 'Гайка',
             'Iznesen': 'Изнесен',
+            'Industrialna': 'Индустриална',
+            'Industrialno': 'Индустриално',
             'Jabka': 'Жабка',
             'Kabina': 'Кабина',
+            'Kapak': 'Капак',
+            'Kapak horizontalna greda': 'Капак за хоризонтална греда',
             'Kapak Desen dvigatel': 'Капак за двигател от дясната страна',
             'Kapak Lqv dvigatel': 'Капак за двигател от лявата страна',
+            'Kluchalka': 'Ключалка',
             'Kolarski': 'Коларски',
-            'Konus': 'Конусен',
+            'Komplekt': 'комплект',
+            'Konus': 'конусен',
             'Konzola': 'Конзола',
+            'Krilo': 'Крило',
             'Kraen Rolkov prevkluchvatel': 'Краен ролков изключвател',
             'Krepej Veriga TAPA': 'Къс крепеж за верига',
             'Kula': 'Кула',
+            'Kuka': 'Кука',
             'L - Prisyedinqvane Pod-Shasi': 'Долна L планка Шаси - Под',
             'L - Prisyedinqvane Ramka za Shasi': 'Присъединителна планка за шаси',
             'Lager': 'Лагер',
             'Lapa Chassis-Pod': 'Горна L планка Шаси - Под',
             'Lezen': 'Лезен',
+            'Lampa': 'Лампа',
             'Lqva': 'Лява',
             'Lqvo': 'Лява',
+            'Nabit': 'Набит',
             'Nut': 'Гайка',
             'Obshta Konzola': 'Обща конзола',
             'Okachvane': 'Окачване',
             'Os d54 1kam2': 'Вал d54 1 към 2',
+            'Os panta obshta': 'Обща ос за панти',
+            'Planka': 'Планка',
+            'Planka za beton': 'Планка за бетон',
+            'Panta': 'Панта',
             'Plazgach Malyk': 'Малък плъзгач',
             'Platno': 'Платно',
             'Pod': 'Под',
@@ -4607,6 +4900,7 @@
             'Prag': 'Праг',
             'Prisyedinqvane': 'Присъединяване',
             'Profil': 'Профил',
+            'Prozorci': 'Прозорци',
             'Ramka': 'Рамка',
             'Rampa etaj 1': 'Рампа етаж 1',
             'Rampa etaj 5': 'Рампа етаж 5',
@@ -4619,36 +4913,58 @@
             'Rolka': 'Ролка',
             'Rolki s Os veriga': 'Долна ролка за въжета',
             'Rolkov Blok': 'Ролков блок',
-            'Shasi Double': 'Шаси',
+            'Shasi Double': 'Двойно шаси',
+            'Shassi Double': 'Двойно шаси',
             'Shasi': 'Шаси',
             'Sinchro Chassis': 'Шаси-синхронизация',
             'Sinchro Shasi': 'Синхронизация Шаси',
+            'Sharnirna': 'Шарнирна',
             'Skoba Krepezna komplekt': 'Укрепваща скоба между ребрата',
             'Snaden preden kapak': 'Снаден преден капак',
             'Snadka sredna': 'Снадка средна',
             'Spynka': 'Спънка',
+            'Sredno': 'Средно',
             'Tava': 'Тава',
             'Tavan': 'Таван',
             'Treger Chassis L': 'Синхронизираща греда L',
             'Treger Chassis R': 'Синхронизираща греда R',
             'Ukrepvashta Rebro Pod DQSNO komplekt': 'Укрепваща планка към дясното ребро',
             'Ukrepvashta Rebro Pod LQVO komplekt': 'Укрепваща планка към лявото ребро',
+            'Vrata': 'Врата',
+            'Vrata Dvukrila Predno Zakluchvane V08-1': 'Двукрила врата с предно заключване',
             'Vanshna': 'външна',
             'Vatreshna': 'вътрешна',
-            'Veriga Krepej AL 664': 'Крайно звено за вериха AL 644',
+            'Veriga Krepej Al 644': 'Окачвач за веригата на цилиндъра - комплект',
             'Washer': 'Шайба',
             'Zegerka': 'Зегерка',
             'flanshova': 'фланшова',
             'gaika': 'гайка',
+            'kam': 'към',
             'kam pilon': 'към пилон',
             'kapachki': 'капачки',
             'kraina': 'крайна',
+            'Krepez veriga c planki': 'Окачвач за верига с крайни звена - комплект',
+            'Krepez veriga s rezba': 'Окачвач за верига с резба',
+            'Krepezno zveno Veriga AL644': 'Крайно звено за верига AL 644',
+            'Krilo Dqsno - Industrialno': 'Крило Дясно - Индустриално',
+            'Krilo Лява - Industrialno': 'Крило Ляво - Индустриално',
+            'Kolona': 'Колона',
+            'Kolona Dqsma': 'Колона Дясна',
+            'Kolona Лява': 'Колона Лява',
+            'Parche': 'Парче',
+            'LOP 3': 'Етажна бутониера',
+            'Relsi': 'релси',
             's': 'с',
+            'Shplent': 'Шплент',
+            'Shtift': 'Щифт',
             'skomplekt s lager': 'с лагер',
             'spanka': 'спънка',
             'stoqshta': 'стояща',
             'symoprobiven': 'самонарезен',
-            'visqshta': 'висяща'
+            'visqshta': 'висяща',
+            'Veriga Krepej Al 644': 'Окачвач за веригата на цилиндъра - комплект',
+            'za': 'за',
+            'Zveno veriga': 'Крайно звено за верига',
         };
 
         // Речник за родове на думите (за правилен превод на "ALL" като "Цял/Цяла/Цяло")
@@ -4677,8 +4993,13 @@
             
             console.log(`  Суфикс: "${suffix}", Без суфикс: "${titleWithoutSuffix}"`);
             
-            // Премахваме префикса "ALL " или "ВСИЧКИ " (просто го игнорираме)
-            let cleanTitle = titleWithoutSuffix.replace(/^(ALL|ВСИЧКИ)\s+/i, '');
+            // Премахваме всички срещания на 'ALL' или 'ВСИЧКИ' навсякъде, включително с тирета, долни черти и излишни интервали
+            let cleanTitle = titleWithoutSuffix
+                .replace(/(^|\s|_|-)+(ALL|ВСИЧКИ)(\s|_|-)+/gi, ' ') // между думи, с тирета/долни черти
+                .replace(/^(ALL|ВСИЧКИ)(\s|_|-)+/i, '') // в началото
+                .replace(/(\s|_|-)+(ALL|ВСИЧКИ)$/i, '') // в края
+                .replace(/\b(ALL|ВСИЧКИ)\b/gi, '') // самостоятелна дума
+                .replace(/\s{2,}/g, ' ').trim();
             
             console.log(`  След премахване на ALL: "${cleanTitle}"`);
             
@@ -5358,7 +5679,7 @@
             assemblies.forEach(assembly => {
                 const levelClass = `level-${Math.min(assembly.level, 5)}`;
                 // Използваме createImageTooltip за всички имена, подавайки дали е асембли
-                const displayName = createImageTooltip(assembly.name, assembly.imagePath || '', assembly.isSubAssembly || false);
+                const displayName = createImageTooltip(assembly.name, '', assembly.isSubAssembly || false);
                 
                 // Извличаме главния асембли от пътя
                 const mainAssembly = extractMainAssembly(assembly.path);
@@ -5561,7 +5882,7 @@
                                     <tbody>
                                         ${sortedParts.map(part => `
                                             <tr>
-                                                <td><strong>${createImageTooltip(part.name, part.imagePath, false)}</strong></td>
+                                                <td><strong>${createImageTooltip(part.name, '', false)}</strong></td>
                                                 <td style="text-align: center; font-weight: bold; color: #333;">${part.totalQuantity}</td>
                                             </tr>
                                         `).join('')}
@@ -6046,7 +6367,7 @@
                     } else {
                         // Обикновен детайл без бутон
                         html += `<div style="padding: 8px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;">
-                            <span style="margin-left: 30px;">${createImageTooltip(translateName(item.name), '', false)}</span>
+                            <span style="margin-left: 30px;">${createImageTooltip(item.name, '', false)}</span>
                             <span style="font-weight: bold; color: #28a745;">${item.quantity} бр.</span>
                         </div>`;
                     }
@@ -6190,7 +6511,7 @@
                                 <tbody>
                                     ${singleParts.map(part => `
                                         <tr>
-                                            <td>${createImageTooltip(translateName(part.name), '', false)}</td>
+                                            <td>${createImageTooltip(part.name, '', false)}</td>
                                             <td class="quantity-cell" style="text-align: center;">${part.totalQuantity}</td>
                                             <td style="text-align: center;">${part.objects.size}</td>
                                             <td class="objects-cell">${Array.from(part.objects).join(', ')}</td>
@@ -6842,28 +7163,13 @@
         // Конвертиране на абсолютен път в относителен
         function convertImagePath(imagePath) {
             if (!imagePath || imagePath.trim() === '') {
+                console.log('[DEBUG] convertImagePath: празен вход:', imagePath);
                 return null;
             }
-            
-            console.log('Оригинален път:', imagePath);
-            
-            // Ако пътят е абсолютен, конвертираме го в относителен
-            if (imagePath.includes('Screenshots\\')) {
-                // Извличаме частта след Screenshots
-                const parts = imagePath.split('Screenshots\\');
-                if (parts.length > 1) {
-                    // Заменяме обратните слешове с обикновени
-                    let relativePath = parts[1].replace(/\\/g, '/');
-                    
-                    const finalPath = `images/${relativePath}`;
-                    console.log('Конвертиран път:', finalPath);
-                    return finalPath;
-                }
-            }
-            
-            // Ако пътят вече е относителен, връщаме го както е
-            console.log('Използваме оригиналния път:', imagePath);
-            return imagePath;
+            // Връщаме пътя без промяна, само заменяме обратните слешове с нормални
+            const normalizedPath = imagePath.replace(/\\/g, '/');
+            console.log('[DEBUG] convertImagePath връща:', normalizedPath);
+            return normalizedPath;
         }
 
         // Създаване на HTML с tooltip и modal функционалност
@@ -6923,43 +7229,65 @@
         // ============================================
 
         function createImageTooltip(name, imagePath, isAssembly = false) {
+            console.log('[DEBUG] createImageTooltip: name (display):', name, '| imagePath (arg):', imagePath, '| isAssembly:', isAssembly);
+            // Супер-детайлен лог
             try {
-                // Ако няма imagePath, генерираме го автоматично на базата на името
+                console.log('[SUPERDEBUG] ВХОД В createImageTooltip');
+                console.log('[SUPERDEBUG] name:', name);
+                console.log('[SUPERDEBUG] imagePath (arg):', imagePath);
+                console.log('[SUPERDEBUG] isAssembly:', isAssembly);
                 if (!imagePath || imagePath.trim() === '') {
-                    // Определяме папката според това дали е асембли
                     const folder = isAssembly ? 'Assemblies' : 'Parts';
-                    imagePath = `Screenshots/${folder}/${name}.png`;
-                    console.log('[createImageTooltip] Генериран автоматичен път:', imagePath, 'за', isAssembly ? 'асембли' : 'детайл', ':', name);
+                    const originalName = arguments[1] || name;
+                    console.log('[SUPERDEBUG] originalName за снимка:', originalName);
                 }
-                
-                // Debug за GE - Pizzato
-                if (name.includes('Pizzato')) {
-                    console.log('[createImageTooltip DEBUG] Обработвам Pizzato - име:', name, 'път:', imagePath, 'isAssembly:', isAssembly);
+            } catch (e) { console.log('[SUPERDEBUG] Грешка в суперлог:', e); }
+            try {
+                // Ако няма imagePath, винаги използваме оригиналното име (латиница)
+                if (!imagePath || imagePath.trim() === '') {
+                    const folder = isAssembly ? 'Assemblies' : 'Parts';
+                    const originalName = arguments[1] || name;
+                    let testPath = `Screenshots/${folder}/${originalName}.png`;
+                    let foundPath = '';
+                    const conv1 = convertImagePath(testPath);
+                    console.log('[DEBUG] Пробвам основен път:', testPath, '| convertImagePath:', conv1);
+                    if (conv1) {
+                        foundPath = testPath;
+                    } else {
+                        // Пробваме с _1_ суфикс
+                        testPath = `Screenshots/${folder}/${originalName}_1_.png`;
+                        const conv2 = convertImagePath(testPath);
+                        console.log('[DEBUG] Пробвам _1_ път:', testPath, '| convertImagePath:', conv2);
+                        if (conv2) {
+                            foundPath = testPath;
+                        }
+                    }
+                    imagePath = foundPath;
+                    console.log('[createImageTooltip] Краен избран imagePath:', imagePath, '| за', isAssembly ? 'асембли' : 'детайл', ':', originalName);
                 }
-                
-                const convertedPath = convertImagePath(imagePath);
+                // Debug: какво ще се върне като imagePath
+                console.log('[DEBUG] createImageTooltip: финален imagePath за показване:', imagePath);
+                const convertedPath = imagePath ? convertImagePath(imagePath) : null;
                 if (!convertedPath) {
-                    console.log('[createImageTooltip] convertImagePath върна null за:', imagePath);
-                    return name;
+                    const plainText = translateName(name);
+                    console.log('[createImageTooltip] Няма намерена снимка за:', name, '| Връщам само обикновен текст:', plainText);
+                    console.log('[createImageTooltip] Финален HTML:', plainText);
+                    return plainText;
                 }
-                
                 console.log('[createImageTooltip] Създавам tooltip за:', name, 'с път:', convertedPath);
-                
-                // Превеждаме името за показване
-                const translatedName = translateName(name);
-                
+                // Превеждаме името за показване с nodeTranslations (фрази)
+                const translatedName = translateNodeTitle(name);
                 // Escape-ваме кавичките в името и пътя
                 const escapedName = (name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
                 const escapedPath = (convertedPath || '').replace(/'/g, "\\'");
-                
-                return `<span class="image-tooltip" 
+                const html = `<span class="image-tooltip" 
                             onclick="showImageModal('${escapedName}', '${escapedPath}')"
                             style="cursor: pointer;">
                             ${translatedName}
                         </span>`;
-                            // ДЕАКТИВИРАНО ЗА МОМЕНТА (за евентуално бъдещо пускане):
-                            // onmouseover="showTooltip(event, '${escapedPath}')" 
-                            // onmouseout="hideTooltip()"
+                console.log('[createImageTooltip] Създавам tooltip за:', name, 'с път:', convertedPath);
+                console.log('[createImageTooltip] Финален HTML:', html);
+                return html;
             } catch (error) {
                 console.error('Грешка в createImageTooltip:', error, 'за име:', name);
                 return name; // Връщаме само името при грешка
